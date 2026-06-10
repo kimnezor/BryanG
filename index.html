@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bryan Galli — Architect, Rowan Digital Infrastructure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --desert-orange: #C0572B;
+      --desert-sand: #E8C99A;
+      --desert-warm: #E8873A;
+      --mountain-blue: #2563A8;
+      --mountain-dark: #1A3A5C;
+      --mountain-ice: #A8C8E8;
+      --dc-dark: #080C14;
+      --dc-navy: #0D1421;
+      --dc-blue: #1B6FDE;
+      --dc-glow: #00C8F0;
+      --rowan-green: #2E7D52;
+      --rowan-light-green: #4CAF78;
+      --charcoal: #111318;
+      --white: #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--dc-dark);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 3rem;
+      background: rgba(8,12,20,0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .nav-logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--dc-glow);
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none;
+      color: rgba(255,255,255,0.65);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--dc-glow); }
+
+    /* ── HERO (copy) ── */
+    #hero {
+      min-height: 80vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 9rem 2rem 7rem;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 49px, rgba(120,180,220,0.045) 49px 50px),
+        repeating-linear-gradient(90deg, transparent 0 49px, rgba(120,180,220,0.045) 49px 50px),
+        radial-gradient(120% 90% at 50% 6%, #0c1422 0%, #080c14 58%, #05080f 100%);
+    }
+
+    /* ── BLUEPRINT STAGE (interactive section) ── */
+    #blueprint-stage {
+      position: relative;
+      overflow: hidden;
+      padding: 5.5rem 0 0;
+      border-top: 1px solid rgba(0,200,240,0.12);
+      background: radial-gradient(120% 100% at 50% 0%, #0c1422 0%, #06090f 72%);
+    }
+    .bp-stage-head {
+      max-width: 1100px;
+      margin: 0 auto 2.4rem;
+      padding: 0 2rem;
+      text-align: center;
+    }
+    .bp-stage-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0.6rem 0 1rem;
+    }
+    .bp-stage-sub {
+      max-width: 640px;
+      margin: 0 auto;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.8;
+      font-size: 0.97rem;
+    }
+    .bp-stage-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 84vh;
+      margin: 0 auto;
+    }
+
+    /* ── BLUEPRINT GRAPHIC ── */
+    .hero-blueprint {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .hero-blueprint svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 2px rgba(0,200,240,0.18));
+    }
+
+    #bp .draw {
+      fill: none;
+      stroke-width: 1.5;
+      vector-effect: non-scaling-stroke;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      opacity: 0;
+      transition: stroke-dashoffset 1s ease, opacity 0.4s ease;
+    }
+    #bp .draw.in { stroke-dashoffset: 0; opacity: 1; }
+    #bp .fillel { opacity: 0; transition: opacity 0.6s ease; }
+    #bp .fillel.in { opacity: 1; }
+
+    #bp .cat-grid   { stroke: rgba(120,180,220,0.09); stroke-width: 1; }
+    #bp .cat-dim    { stroke: rgba(168,200,232,0.45); stroke-width: 1; }
+    #bp .cat-struct { stroke: var(--dc-glow); }
+    #bp .cat-power  { stroke: #3E8BFF; }
+    #bp .cat-cool   { stroke: #A8C8E8; }
+    #bp .cat-server { stroke: var(--rowan-light-green); }
+    #bp .fill-server { fill: rgba(76,175,120,0.16); }
+    #bp .fill-cool   { fill: rgba(168,200,232,0.10); }
+    #bp .fill-hatch  { fill: rgba(0,200,240,0.05); }
+
+    #bp text {
+      font-family: 'Space Mono', monospace;
+      fill: #9fdcec;
+      pointer-events: none;
+    }
+    #bp .tag-title { font-size: 14px; fill: #d4f1fb; letter-spacing: 1.5px; }
+    #bp .tag-sub   { font-size: 11px; fill: rgba(168,200,232,0.75); letter-spacing: 0.5px; }
+    #bp .dim-text  { font-size: 11px; fill: rgba(168,200,232,0.6); letter-spacing: 1px; }
+
+    #bp .bp-label { opacity: 0; transition: opacity 0.5s ease; }
+    #bp .bp-label.in { opacity: 0.9; }
+
+    /* hover focus: dim everything, spotlight the focused zone */
+    #bp.dim .group { opacity: 0.16; transition: opacity 0.35s ease; }
+    #bp.dim .group.focus { opacity: 1; }
+    #bp.dim .bp-label { opacity: 0 !important; }
+    #bp.dim .bp-label.focus { opacity: 1 !important; }
+    #bp .hotspot { fill: transparent; cursor: pointer; }
+
+    .live-dot { animation: liveBlink 1.6s ease-in-out infinite; }
+    @keyframes liveBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+    /* subtle edge vignette so corner HUD/labels stay legible */
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(125% 95% at 50% 48%, transparent 56%, rgba(6,9,15,0.6) 100%);
+    }
+
+    /* phase HUD (bottom-left) */
+    .bp-hud {
+      position: absolute;
+      left: 3rem;
+      bottom: 3rem;
+      z-index: 4;
+      pointer-events: none;
+      font-family: 'Space Mono', monospace;
+    }
+    .bp-hud-row { display: flex; align-items: baseline; gap: 0.7rem; margin-bottom: 0.7rem; }
+    .bp-hud-phase {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--dc-glow);
+      line-height: 1;
+    }
+    .bp-hud-name {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+    }
+    .bp-dots { display: flex; gap: 0.45rem; align-items: center; }
+    .bp-dot {
+      width: 22px; height: 3px; border-radius: 2px;
+      background: rgba(255,255,255,0.14);
+      transition: background 0.4s ease;
+    }
+    .bp-dot.on { background: var(--dc-glow); }
+    .bp-hint {
+      margin-top: 0.9rem;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+
+    /* inspector (bottom-right) */
+    .bp-inspector {
+      position: absolute;
+      right: 3rem;
+      bottom: 3rem;
+      z-index: 4;
+      pointer-events: none;
+      width: 250px;
+      padding: 1.1rem 1.2rem;
+      background: rgba(8,12,20,0.78);
+      border: 1px solid rgba(0,200,240,0.25);
+      border-radius: 8px;
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .bp-inspector.show { opacity: 1; transform: translateY(0); }
+    .bp-insp-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dc-glow);
+      margin-bottom: 0.7rem;
+    }
+    .bp-insp-list { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; }
+    .bp-insp-list li {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.72);
+      line-height: 1.4;
+      padding-left: 0.9rem;
+      position: relative;
+    }
+    .bp-insp-list li::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0.45rem;
+      width: 5px; height: 5px;
+      background: var(--dc-glow);
+      border-radius: 50%;
+    }
+
+    /* Scottsdale / Telluride dual-color accent line */
+    .hero-location-strip {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 5px;
+      z-index: 5;
+      background: linear-gradient(to right,
+        var(--desert-orange) 0%,
+        var(--desert-warm) 35%,
+        var(--mountain-ice) 65%,
+        var(--mountain-blue) 100%);
+    }
+
+    @media (max-width: 768px) {
+      .bp-hud { left: 1.5rem; bottom: 2.2rem; }
+      .bp-inspector { display: none; }
+      .bp-hint { display: none; }
+      #blueprint-stage { padding-top: 3.5rem; }
+      .bp-stage-frame { aspect-ratio: auto; height: 62vh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #bp .draw, #bp .fillel, #bp .bp-label { transition: none; }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      max-width: 900px;
+      padding: 2rem;
+    }
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--dc-glow);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s ease forwards;
+    }
+    .hero-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 8vw, 7rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.4s ease forwards;
+    }
+    .hero-name span {
+      display: block;
+      background: linear-gradient(140deg, #ffffff 0%, var(--mountain-ice) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-tagline {
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.72);
+      line-height: 1.75;
+      max-width: 580px;
+      margin: 0 auto 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.6s ease forwards;
+    }
+    .hero-tagline em {
+      font-style: normal;
+      color: var(--dc-glow);
+      font-weight: 400;
+    }
+    .hero-locations {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.8s ease forwards;
+    }
+    .location-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 1.1rem;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    .location-pill.scottsdale { background: linear-gradient(135deg, var(--desert-orange), var(--desert-warm)); }
+    .location-pill.telluride  { background: linear-gradient(135deg, var(--mountain-dark), var(--mountain-blue)); }
+    .location-divider { color: rgba(255,255,255,0.25); }
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      animation: fadeUp 0.8s 1.2s ease forwards;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 52px;
+      margin: 0 auto;
+      background: linear-gradient(to bottom, var(--dc-glow), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── ROWAN BANNER ── */
+    .rowan-banner {
+      background: linear-gradient(135deg, #0e1e14 0%, #111a10 100%);
+      border-top: 1px solid rgba(46,125,82,0.3);
+      border-bottom: 1px solid rgba(46,125,82,0.3);
+      padding: 1.2rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.65);
+      letter-spacing: 0.04em;
+    }
+    .rowan-banner a {
+      color: var(--rowan-light-green);
+      text-decoration: none;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .rowan-banner a:hover { text-decoration: underline; }
+    .rowan-dot { color: rgba(255,255,255,0.2); }
+
+    /* ── STATS ── */
+    .stats-bar {
+      background: rgba(0,200,240,0.04);
+      border-bottom: 1px solid rgba(0,200,240,0.1);
+      padding: 2.8rem 0;
+    }
+    .stats-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--dc-glow);
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      line-height: 1.4;
+    }
+
+    /* ── SECTION BASE ── */
+    .section-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
+    }
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--dc-glow);
+      margin-bottom: 0.7rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+    .divider {
+      width: 56px;
+      height: 3px;
+      border-radius: 2px;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── ABOUT ── */
+    #about { background: var(--dc-navy); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    .about-photo-wrap { position: relative; }
+    .about-photo {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 4px;
+      display: block;
+      filter: grayscale(10%);
+    }
+    .photo-placeholder {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: linear-gradient(135deg, #121e2e, #0a1220);
+      border-radius: 4px;
+      border: 2px dashed rgba(0,200,240,0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      color: rgba(255,255,255,0.35);
+      font-size: 0.8rem;
+    }
+    .about-photo-frame {
+      position: absolute;
+      bottom: -14px;
+      right: -14px;
+      width: 100%;
+      height: 100%;
+      border: 2px solid var(--dc-glow);
+      border-radius: 4px;
+      opacity: 0.2;
+      pointer-events: none;
+    }
+    .about-credentials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+    .credential-tag {
+      padding: 0.28rem 0.85rem;
+      background: rgba(0,200,240,0.08);
+      border: 1px solid rgba(0,200,240,0.25);
+      border-radius: 50px;
+      font-size: 0.72rem;
+      color: var(--dc-glow);
+      letter-spacing: 0.04em;
+      font-family: 'Space Mono', monospace;
+    }
+    .credential-tag.green {
+      background: rgba(46,125,82,0.15);
+      border-color: rgba(76,175,120,0.3);
+      color: var(--rowan-light-green);
+    }
+    .about-bio {
+      font-size: 0.97rem;
+      line-height: 1.9;
+      color: rgba(255,255,255,0.75);
+    }
+    .about-bio p + p { margin-top: 1.2rem; }
+
+    /* ── EXPERTISE ── */
+    #expertise { background: var(--dc-dark); }
+    .expertise-intro {
+      max-width: 620px;
+      margin-bottom: 3.5rem;
+    }
+    .expertise-intro p {
+      color: rgba(255,255,255,0.65);
+      line-height: 1.8;
+    }
+    .expertise-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+    }
+    .expertise-card {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 8px;
+      padding: 2rem;
+      transition: border-color 0.3s, background 0.3s, transform 0.3s;
+    }
+    .expertise-card:hover {
+      background: rgba(0,200,240,0.045);
+      border-color: rgba(0,200,240,0.28);
+      transform: translateY(-3px);
+    }
+    .expertise-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.1rem;
+      font-size: 1.35rem;
+    }
+    .expertise-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      margin-bottom: 0.7rem;
+      font-weight: 700;
+    }
+    .expertise-card p {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.58);
+      line-height: 1.75;
+    }
+
+    /* ── PROJECTS ── */
+    #projects { background: #0a0e17; }
+    .projects-header { margin-bottom: 3rem; }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+    .project-card {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.07);
+      transition: border-color 0.3s, transform 0.3s;
+      background: rgba(255,255,255,0.02);
+    }
+    .project-card:hover {
+      border-color: rgba(0,200,240,0.3);
+      transform: translateY(-4px);
+    }
+    .project-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.75);
+      transition: filter 0.3s;
+    }
+    .project-card:hover .project-img { filter: brightness(0.9); }
+    .project-body { padding: 1.4rem; }
+    .project-state {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--dc-glow);
+      margin-bottom: 0.4rem;
+    }
+    .project-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .project-desc {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.65;
+    }
+    .project-mw {
+      display: inline-block;
+      margin-top: 0.8rem;
+      padding: 0.2rem 0.7rem;
+      background: rgba(0,200,240,0.1);
+      border-radius: 50px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--dc-glow);
+    }
+
+    /* ── DUAL LANDSCAPE ── */
+    #landscape {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 460px;
+    }
+    .landscape-panel {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      padding: 2.8rem;
+    }
+    .landscape-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: transform 8s ease;
+    }
+    .landscape-panel:hover::before { transform: scale(1.06); }
+    .scottsdale-panel::before {
+      background-image:
+        linear-gradient(to top, rgba(192,87,43,0.86) 0%, rgba(8,12,20,0.18) 100%),
+        url('https://images.unsplash.com/photo-1762572811448-6bd7e862682b?w=1100&q=80&auto=format&fit=crop');
+    }
+    .telluride-panel::before {
+      background-image:
+        linear-gradient(to top, rgba(26,58,92,0.92) 0%, rgba(8,12,20,0.25) 100%),
+        url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&q=80&auto=format&fit=crop');
+    }
+    .landscape-text { position: relative; z-index: 1; }
+    .landscape-city {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem;
+      font-weight: 900;
+      margin-bottom: 0.3rem;
+    }
+    .landscape-state {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+
+    /* ── LIFE ── */
+    #life { background: #0d1018; }
+    #life .section-inner { padding-bottom: 2rem; }
+    .life-intro {
+      max-width: 580px;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.8;
+      font-size: 0.97rem;
+    }
+    .life-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin-top: 3rem;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .life-card {
+      position: relative;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+    }
+    .life-card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+    .life-card:hover .life-card-img { transform: scale(1.07); }
+    .life-card-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 3rem;
+      transition: transform 0.6s ease;
+    }
+    .life-card:hover .life-card-placeholder { transform: scale(1.05); }
+    .lcp-soccer  { background: linear-gradient(135deg, #0f2010, #1a3a1a); }
+    .lcp-ski     { background: linear-gradient(135deg, #0f1e38, var(--mountain-dark)); }
+    .lcp-food    { background: linear-gradient(135deg, #2a1205, #4a2010); }
+    .lcp-nap     { background: linear-gradient(135deg, #12101a, #1e1830); }
+    .life-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, transparent 55%);
+      pointer-events: none;
+    }
+    .life-label {
+      position: absolute;
+      bottom: 1.4rem;
+      left: 1.4rem;
+      z-index: 2;
+    }
+    .life-label h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+    .life-label p {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.65);
+    }
+
+    /* ── QUOTE BANNER ── */
+    #quote-banner {
+      position: relative;
+      height: 400px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #quote-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(8,12,20,0.76), rgba(8,12,20,0.76)),
+        url('https://images.unsplash.com/photo-1608628961734-b4bd9c0568e5?w=1920&q=80&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center 35%;
+    }
+    .quote-inner {
+      position: relative;
+      text-align: center;
+      max-width: 700px;
+      padding: 2rem;
+    }
+    .quote-inner blockquote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.2rem, 2.8vw, 1.75rem);
+      line-height: 1.55;
+      font-style: italic;
+      color: rgba(255,255,255,0.88);
+      margin-bottom: 1.5rem;
+    }
+    .quote-inner cite {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      color: var(--mountain-ice);
+      text-transform: uppercase;
+      font-style: normal;
+    }
+
+    /* ── CONTACT ── */
+    #contact { background: var(--dc-navy); }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    .contact-info h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.7rem, 3.5vw, 2.6rem);
+      margin-bottom: 1.4rem;
+      line-height: 1.2;
+    }
+    .contact-info p {
+      color: rgba(255,255,255,0.6);
+      line-height: 1.85;
+      margin-bottom: 2.5rem;
+      font-size: 0.95rem;
+    }
+    .contact-meta { display: flex; flex-direction: column; gap: 1rem; }
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.7);
+    }
+    .contact-item-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(0,200,240,0.08);
+      border: 1px solid rgba(0,200,240,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.95rem;
+    }
+    .contact-links { display: flex; flex-direction: column; gap: 0.85rem; }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.1rem 1.4rem;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--white);
+      font-size: 0.88rem;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    }
+    .contact-link:hover {
+      background: rgba(0,200,240,0.07);
+      border-color: rgba(0,200,240,0.3);
+      transform: translateX(4px);
+    }
+    .contact-link-text { flex: 1; }
+    .contact-link-text strong {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--dc-glow);
+      font-weight: 600;
+      margin-bottom: 0.1rem;
+      font-family: 'Space Mono', monospace;
+      letter-spacing: 0.06em;
+    }
+    .contact-link-icon { font-size: 1.15rem; }
+    .contact-link-arrow { color: rgba(255,255,255,0.25); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #050810;
+      padding: 2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .footer-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .footer-copy { font-size: 0.72rem; color: rgba(255,255,255,0.3); }
+    .footer-cred {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      color: var(--dc-glow);
+      text-transform: uppercase;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .about-grid,
+      .contact-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      #landscape { grid-template-columns: 1fr; }
+      .landscape-panel { min-height: 260px; }
+      .life-grid { grid-template-columns: 1fr; }
+      .stats-inner { grid-template-columns: repeat(2, 1fr); }
+      footer { flex-direction: column; gap: 0.7rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo">Bryan C. Galli</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#expertise">Expertise</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#life">Life</a></li>
+    <li><a href="#contact">Connect</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO (copy) ── -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">Architect · LEED AP BD+C · Hyperscale Infrastructure</div>
+    <h1 class="hero-name"><span>Bryan Galli</span></h1>
+    <p class="hero-tagline">
+      Raising the standard for <em>digital infrastructure</em> —<br />
+      designing hyperscale data center campuses built to perform,<br />
+      adapt, and endure.
+    </p>
+    <div class="hero-locations">
+      <div class="location-pill scottsdale">☀️ Scottsdale, AZ</div>
+      <div class="location-divider">·</div>
+      <div class="location-pill telluride">🏔 Telluride, CO</div>
+    </div>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div></div>
+  <div class="hero-location-strip"></div>
+</section>
+
+<!-- ── BLUEPRINT STAGE (interactive graphic) ── -->
+<section id="blueprint-stage">
+  <div class="bp-stage-head">
+    <div class="section-label">Live Build Sequence</div>
+    <h2 class="bp-stage-title">Anatomy of a Hyperscale Campus</h2>
+    <p class="bp-stage-sub">
+      From raw site to commissioned capacity — watch a build-to-suit data center
+      campus take shape phase by phase, then hover any zone to inspect its specs.
+    </p>
+  </div>
+
+  <div class="bp-stage-frame">
+    <div class="hero-blueprint">
+      <svg id="bp" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    </div>
+    <div class="hero-overlay"></div>
+
+    <div class="bp-hud">
+      <div class="bp-hud-row">
+        <span class="bp-hud-phase" id="bpPhaseNum">01</span>
+        <span class="bp-hud-name" id="bpPhaseName">Site &amp; Earthwork</span>
+      </div>
+      <div class="bp-dots" id="bpDots"></div>
+      <div class="bp-hint">Live build sequence · hover any zone to inspect</div>
+    </div>
+
+    <div class="bp-inspector" id="bpInspector">
+      <div class="bp-insp-title" id="bpInspTitle"></div>
+      <ul class="bp-insp-list" id="bpInspList"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ── ROWAN BANNER ── -->
+<div class="rowan-banner">
+  <span>In-House Architect at</span>
+  <a href="https://rowan.digital" target="_blank" rel="noopener">Rowan Digital Infrastructure</a>
+  <span class="rowan-dot">·</span>
+  <span>Hyperscale Data Center Developer</span>
+  <span class="rowan-dot">·</span>
+  <span>Denver, CO &amp; Seattle, WA</span>
+</div>
+
+<!-- ── STATS ── -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div>
+      <span class="stat-num">1.2 GW</span>
+      <span class="stat-label">Capacity Leased</span>
+    </div>
+    <div>
+      <span class="stat-num">230 MW</span>
+      <span class="stat-label">Operational</span>
+    </div>
+    <div>
+      <span class="stat-num">1.6 GW</span>
+      <span class="stat-label">Contracted Power</span>
+    </div>
+    <div>
+      <span class="stat-num">6 GW</span>
+      <span class="stat-label">Pipeline Across Key Markets</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="about-photo-wrap">
+        <!--
+          PHOTO: Save the professional headshot as "images/bryan-headshot.jpg"
+          next to this HTML file. It will display automatically.
+        -->
+        <img
+          class="about-photo"
+          src="images/bryan-headshot.jpg"
+          alt="Bryan Galli — Architect, Rowan Digital Infrastructure"
+          onerror="if(this.src.endsWith('.jpg')){this.src=this.src.replace('.jpg','.jpeg')}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
+        />
+        <div class="photo-placeholder" style="display:none;">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>bryan-headshot.jpg</span>
+        </div>
+        <div class="about-photo-frame"></div>
+      </div>
+
+      <div>
+        <div class="section-label">About</div>
+        <h2 class="section-title">Architecting the Backbone of the Digital World</h2>
+        <div class="divider" style="background: linear-gradient(to right, var(--dc-glow), var(--mountain-blue));"></div>
+        <div class="about-credentials">
+          <span class="credential-tag green">Rowan Digital Infrastructure</span>
+          <span class="credential-tag">LEED AP BD+C</span>
+          <span class="credential-tag">M.Arch · Iowa State</span>
+          <span class="credential-tag">In-House Architect</span>
+        </div>
+        <div class="about-bio">
+          <p>Bryan Galli is a licensed architect and LEED AP BD+C professional working as an in-house architect at <strong>Rowan Digital Infrastructure</strong> — a leading developer of sustainable hyperscale data center campuses across the United States.</p>
+          <p>At Rowan, Bryan supports the design and delivery of powered, permitted, build-to-suit hyperscale facilities that are engineered to the highest standards of speed, resilience, and customer alignment. He brings the discipline of sustainable architecture to critical infrastructure at a scale few architects ever encounter — contributing to a portfolio that spans 6 GW of development pipeline across key U.S. markets.</p>
+          <p>Rooted in the desert Southwest and recharged in the Colorado Rockies, Bryan brings a grounded perspective to every complex program: plan intelligently, execute with precision, and build responsibly so capacity performs, adapts, and endures.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── EXPERTISE ── -->
+<section id="expertise">
+  <div class="section-inner">
+    <div class="expertise-intro">
+      <div class="section-label">Core Expertise</div>
+      <h2 class="section-title">Engineered for Your Standards</h2>
+      <div class="divider" style="background: linear-gradient(to right, var(--dc-glow), transparent);"></div>
+      <p>Hyperscale data centers are among the most technically demanding building types on earth. Bryan delivers deep technical expertise to meet power, capacity, and performance standards — with foresight and agility that keep projects ahead and on track.</p>
+    </div>
+    <div class="expertise-grid">
+
+      <div class="expertise-card">
+        <div class="expertise-icon" style="background: rgba(0,200,240,0.09);">🏗️</div>
+        <h3>Hyperscale Campus Architecture</h3>
+        <p>Full-lifecycle architectural design for build-to-suit hyperscale campuses — from shell and core through raised floor systems, structural coordination, and commissioning support.</p>
+      </div>
+
+      <div class="expertise-card">
+        <div class="expertise-icon" style="background: rgba(37,99,168,0.15);">⚡</div>
+        <h3>Energy Strategy & Infrastructure</h3>
+        <p>Architectural coordination of high-voltage power delivery, UPS systems, generator integration, and N+1 / 2N redundancy configurations for zero-downtime operations.</p>
+      </div>
+
+      <div class="expertise-card">
+        <div class="expertise-icon" style="background: rgba(46,125,82,0.15);">🌿</div>
+        <h3>Sustainability & ESG (LEED AP BD+C)</h3>
+        <p>Responsible by design — integrating lower-carbon materials, smarter energy and water strategies, and elevated sustainability standards without compromising mission-critical performance.</p>
+      </div>
+
+      <div class="expertise-card">
+        <div class="expertise-icon" style="background: rgba(0,200,240,0.09);">📍</div>
+        <h3>Site Selection & Land Development</h3>
+        <p>Evaluating sites for power availability, permitting pathways, fiber access, community impact, and environmental constraints — selecting locations with fewer environmental impacts.</p>
+      </div>
+
+      <div class="expertise-card">
+        <div class="expertise-icon" style="background: rgba(192,87,43,0.15);">📐</div>
+        <h3>Construction Documentation & BIM</h3>
+        <p>Comprehensive Revit-based BIM coordination, multi-discipline integration, and regulatory compliance across jurisdictions — delivering smarter planning and disciplined execution.</p>
+      </div>
+
+      <div class="expertise-card">
+        <div class="expertise-icon" style="background: rgba(46,125,82,0.15);">🤝</div>
+        <h3>Community & Economic Development</h3>
+        <p>Building in ways that earn long-term trust — investing in community partnerships, prioritizing local economic impact, and designing infrastructure that serves more than just the data.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── PROJECTS ── -->
+<section id="projects">
+  <div class="section-inner">
+    <div class="projects-header">
+      <div class="section-label">Rowan Portfolio</div>
+      <h2 class="section-title">Proof of Scale</h2>
+      <div class="divider" style="background: linear-gradient(to right, var(--rowan-light-green), transparent);"></div>
+      <p style="color: rgba(255,255,255,0.6); max-width: 580px; line-height: 1.8; font-size: 0.95rem;">
+        Rowan delivers hyperscale capacity with unparalleled speed, customer alignment, and community trust.
+        Bryan contributes his architectural expertise to campuses across the United States.
+      </p>
+    </div>
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <img class="project-img"
+          src="https://images.unsplash.com/photo-1551808525-51a94da548ce?w=600&q=80&auto=format&fit=crop"
+          alt="Cinco — Texas" />
+        <div class="project-body">
+          <div class="project-state">Texas</div>
+          <div class="project-name">Cinco</div>
+          <p class="project-desc">Rowan's first hyperscale Texas development — proving that scale, speed, and sustainability can coexist.</p>
+          <span class="project-mw">300 MW</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <img class="project-img"
+          src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=600&q=80&auto=format&fit=crop"
+          alt="Percheron — Oregon" />
+        <div class="project-body">
+          <div class="project-state">Oregon</div>
+          <div class="project-name">Percheron</div>
+          <p class="project-desc">A 275-acre data center campus with 300 MW of power in a premier fiber corridor.</p>
+          <span class="project-mw">300 MW</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <img class="project-img"
+          src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80&auto=format&fit=crop"
+          alt="Temple — Texas" />
+        <div class="project-body">
+          <div class="project-state">Texas</div>
+          <div class="project-name">Temple</div>
+          <p class="project-desc">A 300 MW hyperscale campus in Central Texas, representing a minimum $700 million investment.</p>
+          <span class="project-mw">300 MW</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <img class="project-img"
+          src="https://images.unsplash.com/photo-1484557985045-edf25e08da73?w=600&q=80&auto=format&fit=crop"
+          alt="Bauxite — Maryland" />
+        <div class="project-body">
+          <div class="project-state">Maryland</div>
+          <div class="project-name">Bauxite I, II, III</div>
+          <p class="project-desc">Rowan's flagship hyperscale campus in Maryland, delivering 630+ MW for cloud and AI workloads.</p>
+          <span class="project-mw">630+ MW</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── DUAL LANDSCAPE ── -->
+<div id="landscape">
+  <div class="landscape-panel scottsdale-panel">
+    <div class="landscape-text">
+      <div class="landscape-city">Scottsdale</div>
+      <div class="landscape-state">Arizona · Desert Home Base</div>
+    </div>
+  </div>
+  <div class="landscape-panel telluride-panel">
+    <div class="landscape-text">
+      <div class="landscape-city">Telluride</div>
+      <div class="landscape-state">Colorado · Mountain Refuge</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── QUOTE BANNER ── -->
+<div id="quote-banner">
+  <div class="quote-inner">
+    <blockquote>
+      "The best infrastructure doesn't just deliver power and connectivity — it earns the trust of the communities it inhabits and the customers it serves."
+    </blockquote>
+    <cite>Bryan Galli · Architect, LEED AP BD+C · Rowan Digital Infrastructure</cite>
+  </div>
+</div>
+
+<!-- ── LIFE ── -->
+<section id="life">
+  <div class="section-inner">
+    <div class="section-label">The Full Picture</div>
+    <h2 class="section-title">Life Beyond the Blueprint</h2>
+    <div class="divider" style="background: linear-gradient(to right, var(--desert-orange), var(--desert-warm));"></div>
+    <p class="life-intro">
+      Great architects are shaped by their whole lives, not just their drafting tables. Bryan's pursuits off-site make him a better designer — team dynamics on the pitch, patience on the slopes, an eye for craft in the kitchen, and the discipline to know when rest is the highest-leverage act.
+    </p>
+  </div>
+
+  <div class="life-grid">
+
+    <!-- Soccer -->
+    <div class="life-card">
+      <!--
+        PHOTO: Save the soccer/coaching photo as "images/bryan-soccer.jpg"
+      -->
+      <img class="life-card-img" src="images/bryan-soccer.jpeg" alt="Bryan coaching soccer"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+      <div class="life-card-placeholder lcp-soccer" style="display:none;">⚽</div>
+      <div class="life-overlay"></div>
+      <div class="life-label">
+        <h3>Soccer Coach</h3>
+        <p>Leading teams, building players, earning wins</p>
+      </div>
+    </div>
+
+    <!-- Skiing -->
+    <div class="life-card">
+      <!--
+        PHOTO: Optionally save a skiing photo as "images/bryan-skiing.jpg"
+      -->
+      <img class="life-card-img" src="images/bryan-skiing.jpg" alt="Bryan skiing in Telluride"
+        onerror="if(this.src.endsWith('.jpg')){this.src=this.src.replace('.jpg','.jpeg')}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+      <div class="life-card-placeholder lcp-ski" style="display:none;">
+        <span>⛷️</span>
+        <span style="font-size:0.8rem;font-family:Inter,sans-serif;color:rgba(255,255,255,0.45);">Telluride Bound</span>
+      </div>
+      <div class="life-overlay"></div>
+      <div class="life-label">
+        <h3>Skier</h3>
+        <p>Telluride powder, blue-sky runs, mountain clarity</p>
+      </div>
+    </div>
+
+    <!-- Food -->
+    <div class="life-card">
+      <!--
+        PHOTO: Save the Telluride restaurant/food photo as "images/bryan-food.jpg"
+      -->
+      <img class="life-card-img" src="images/bryan-food.jpeg" alt="Bryan enjoying food in Telluride"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+      <div class="life-card-placeholder lcp-food" style="display:none;">🍽️</div>
+      <div class="life-overlay"></div>
+      <div class="life-label">
+        <h3>Food Enthusiast</h3>
+        <p>From Scottsdale patios to Telluride mountain fare</p>
+      </div>
+    </div>
+
+    <!-- Naps -->
+    <div class="life-card">
+      <!--
+        PHOTO: Save the nap photo as "images/bryan-nap.jpg"
+      -->
+      <img class="life-card-img" src="images/bryan-nap.jpeg" alt="Bryan resting"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+      <div class="life-card-placeholder lcp-nap" style="display:none;">
+        <span>💤</span>
+        <span style="font-size:0.8rem;font-family:Inter,sans-serif;color:rgba(255,255,255,0.4);">High-Performance Rest</span>
+      </div>
+      <div class="life-overlay"></div>
+      <div class="life-label">
+        <h3>World-Class Napper</h3>
+        <p>Strategic recovery for peak architectural output</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="section-label">Let's Connect</div>
+        <h2>Build something that lasts.</h2>
+        <div class="divider" style="background: linear-gradient(to right, var(--dc-glow), var(--mountain-blue));"></div>
+        <p>Whether you're planning a new hyperscale campus, scaling an existing facility, or exploring how responsible design can meet mission-critical performance standards — Bryan brings the foresight and agility to move projects ahead and on track.</p>
+        <div class="contact-meta">
+          <div class="contact-item">
+            <div class="contact-item-icon">📍</div>
+            <span>Scottsdale, AZ &nbsp;·&nbsp; Telluride, CO</span>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">🏢</div>
+            <span>In-House Architect · Rowan Digital Infrastructure</span>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">🎓</div>
+            <span>M.Arch · Iowa State University</span>
+          </div>
+        </div>
+      </div>
+      <div class="contact-links">
+        <a class="contact-link" href="https://www.linkedin.com/in/bryancgalli/" target="_blank" rel="noopener">
+          <span class="contact-link-icon">💼</span>
+          <span class="contact-link-text">
+            <strong>LinkedIn</strong>
+            linkedin.com/in/bryancgalli
+          </span>
+          <span class="contact-link-arrow">→</span>
+        </a>
+        <a class="contact-link" href="https://rowan.digital" target="_blank" rel="noopener">
+          <span class="contact-link-icon">🌐</span>
+          <span class="contact-link-text">
+            <strong>Rowan Digital Infrastructure</strong>
+            rowan.digital
+          </span>
+          <span class="contact-link-arrow">→</span>
+        </a>
+        <a class="contact-link" href="https://rowan.digital/portfolio/" target="_blank" rel="noopener">
+          <span class="contact-link-icon">🏗️</span>
+          <span class="contact-link-text">
+            <strong>Rowan Project Portfolio</strong>
+            Cinco · Percheron · Temple · Bauxite
+          </span>
+          <span class="contact-link-arrow">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-name">Bryan C. Galli</div>
+  <div class="footer-copy">© 2026 · All rights reserved</div>
+  <div class="footer-cred">Architect · LEED AP BD+C</div>
+</footer>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   Hyperscale Data Center — schematic elevation blueprint
+   Drawn entirely in code. Builds itself in 5 phases, loops,
+   and reveals component specs on hover.
+   ───────────────────────────────────────────────────────────── */
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('bp');
+  if (!svg) return;
+
+  /* ---- geometry constants (viewBox 1600 x 900) ---- */
+  const GROUND = 720;
+  const B_L = 380, B_R = 1220;        // building extents
+  const ROOF = 452;                    // parapet / roof line
+  const FLOOR = 672;                   // raised-floor datum
+
+  /* ---- tiny element helper ---- */
+  function E(tag, attrs) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  // drawable (animated stroke) element
+  function D(parent, tag, attrs, phase, cat) {
+    const e = E(tag, attrs);
+    e.setAttribute('pathLength', '1');
+    e.setAttribute('class', 'draw cat-' + cat);
+    e.dataset.phase = phase;
+    parent.appendChild(e);
+    return e;
+  }
+  // fade-in (fill / no stroke-draw) element
+  function F(parent, tag, attrs, phase, extra) {
+    const e = E(tag, attrs);
+    e.setAttribute('class', 'fillel ' + (extra || ''));
+    e.dataset.phase = phase;
+    parent.appendChild(e);
+    return e;
+  }
+  function group(id, cls) {
+    const g = E('g', { id: id });
+    if (cls) g.setAttribute('class', cls);
+    svg.appendChild(g);
+    return g;
+  }
+
+  /* ---- layer groups (paint order = build order) ---- */
+  const gGrid   = group('g-grid', 'static-layer');
+  const gSite   = group('g-site', 'static-layer');
+  const gStruct = group('g-structure', 'group');
+  const gSub    = group('g-substation', 'group');
+  const gGen    = group('g-generators', 'group');
+  const gCool   = group('g-cooling', 'group');
+  const gServ   = group('g-servers', 'group');
+  const gLabels = group('g-labels', 'static-layer');
+  const gHot    = group('g-hotspots', 'static-layer');
+
+  /* ════════ PHASE 1 — SITE & EARTHWORK ════════ */
+  // blueprint grid (fades in, no draw animation)
+  for (let x = 0; x <= 1600; x += 50)
+    F(gGrid, 'line', { x1: x, y1: 0, x2: x, y2: 900 }, 1, 'cat-grid');
+  for (let y = 0; y <= 900; y += 50)
+    F(gGrid, 'line', { x1: 0, y1: y, x2: 1600, y2: y }, 1, 'cat-grid');
+
+  // ground / datum line
+  D(gSite, 'line', { x1: 30, y1: GROUND, x2: 1570, y2: GROUND }, 1, 'dim');
+  // ground hatch ticks
+  for (let x = 60; x < 1560; x += 46)
+    D(gSite, 'line', { x1: x, y1: GROUND, x2: x - 12, y2: GROUND + 12 }, 1, 'grid');
+
+  // site boundary (dashed) + foundation slab
+  const slab = D(gSite, 'rect', { x: 350, y: GROUND, width: 900, height: 26 }, 1, 'dim');
+  F(gSite, 'rect', { x: 350, y: GROUND, width: 900, height: 26 }, 1, 'fill-hatch');
+  D(gSite, 'rect', { x: 70, y: 100, width: 1460, height: 660, rx: 2,
+                     'stroke-dasharray': '10 8' }, 1, 'grid');
+
+  // width dimension line
+  D(gSite, 'line', { x1: B_L, y1: 772, x2: B_R, y2: 772 }, 1, 'dim');
+  D(gSite, 'line', { x1: B_L, y1: 762, x2: B_L, y2: 782 }, 1, 'dim');
+  D(gSite, 'line', { x1: B_R, y1: 762, x2: B_R, y2: 782 }, 1, 'dim');
+  // height dimension (left)
+  D(gSite, 'line', { x1: 344, y1: ROOF, x2: 344, y2: GROUND }, 1, 'dim');
+  D(gSite, 'line', { x1: 334, y1: ROOF, x2: 354, y2: ROOF }, 1, 'dim');
+  D(gSite, 'line', { x1: 334, y1: GROUND, x2: 354, y2: GROUND }, 1, 'dim');
+  // dimension text
+  F(gSite, 'text', { x: 800, y: 792, 'text-anchor': 'middle', class: 'dim-text fillel' }, 1)
+    .textContent = '\u2248 840 FT  \u00B7  DATA HALL';
+  const ht = F(gSite, 'text', { x: 326, y: 590, 'text-anchor': 'middle',
+    class: 'dim-text fillel', transform: 'rotate(-90 326 590)' }, 1);
+  ht.textContent = '\u2248 60 FT';
+
+  // north arrow (top-right)
+  D(gSite, 'circle', { cx: 1490, cy: 150, r: 22 }, 1, 'dim');
+  D(gSite, 'line', { x1: 1490, y1: 172, x2: 1490, y2: 128 }, 1, 'dim');
+  D(gSite, 'path', { d: 'M1490 124 L1484 138 L1496 138 Z' }, 1, 'struct');
+  F(gSite, 'text', { x: 1490, y: 195, 'text-anchor': 'middle', class: 'dim-text fillel' }, 1)
+    .textContent = 'N';
+
+  /* ════════ PHASE 2 — STRUCTURE & ENVELOPE ════════ */
+  // building envelope
+  D(gStruct, 'path', { d: `M${B_L} ${GROUND} L${B_L} ${ROOF} L${B_R} ${ROOF} L${B_R} ${GROUND}` }, 2, 'struct');
+  // parapet cap
+  D(gStruct, 'line', { x1: B_L - 8, y1: ROOF, x2: B_R + 8, y2: ROOF }, 2, 'struct');
+  // structural columns
+  const cols = [B_L, 500, 620, 740, 860, 980, 1100, B_R];
+  cols.forEach(x => D(gStruct, 'line', { x1: x, y1: GROUND, x2: x, y2: ROOF + 34 }, 2, 'struct'));
+  // roof truss (warren) just under parapet
+  let truss = `M${B_L} ${ROOF + 32}`;
+  for (let x = B_L, up = true; x <= B_R; x += 70, up = !up) {
+    truss += ` L${x + 35} ${up ? ROOF + 6 : ROOF + 32} L${x + 70} ${ROOF + 32}`;
+  }
+  D(gStruct, 'path', { d: truss }, 2, 'struct');
+  D(gStruct, 'line', { x1: B_L, y1: ROOF + 6, x2: B_R, y2: ROOF + 6 }, 2, 'struct');
+  // entry / loading bay
+  D(gStruct, 'rect', { x: 1150, y: GROUND - 70, width: 60, height: 70 }, 2, 'struct');
+  D(gStruct, 'line', { x1: 1180, y1: GROUND - 70, x2: 1180, y2: GROUND }, 2, 'struct');
+
+  /* ════════ PHASE 3 — POWER DISTRIBUTION ════════ */
+  // transmission pylon (left)
+  const px = 150;
+  D(gSub, 'line', { x1: px - 16, y1: GROUND, x2: px - 6, y2: 486 }, 3, 'power');
+  D(gSub, 'line', { x1: px + 16, y1: GROUND, x2: px + 6, y2: 486 }, 3, 'power');
+  for (let y = GROUND - 30, i = 0; y > 500; y -= 36, i++) {
+    const wt = (y - 486) / (GROUND - 486);
+    const xl = px - 6 - 10 * wt, xr = px + 6 + 10 * wt;
+    const xl2 = px - 6 - 10 * ((y - 36 - 486) / (GROUND - 486));
+    const xr2 = px + 6 + 10 * ((y - 36 - 486) / (GROUND - 486));
+    D(gSub, 'line', { x1: xl, y1: y, x2: xr2, y2: y - 36 }, 3, 'power');
+    D(gSub, 'line', { x1: xr, y1: y, x2: xl2, y2: y - 36 }, 3, 'power');
+  }
+  // cross-arms + insulators
+  D(gSub, 'line', { x1: px - 46, y1: 500, x2: px + 46, y2: 500 }, 3, 'power');
+  D(gSub, 'line', { x1: px - 36, y1: 520, x2: px + 36, y2: 520 }, 3, 'power');
+  [-46, 0, 46].forEach(o => D(gSub, 'line', { x1: px + o, y1: 500, x2: px + o, y2: 510 }, 3, 'power'));
+  // transmission catenary lines to building
+  [0, 9, 18].forEach((o, i) => D(gSub, 'path',
+    { d: `M${px - 46} ${500 + i * 0} Q ${(px + B_L) / 2} ${474 + o + 18} ${B_L} ${470 + o}` }, 3, 'power'));
+  // transformer yard
+  [218, 296].forEach(tx => {
+    D(gSub, 'rect', { x: tx, y: 648, width: 56, height: 72 }, 3, 'power');
+    for (let fx = tx + 8; fx < tx + 56; fx += 8)
+      D(gSub, 'line', { x1: fx, y1: 654, x2: fx, y2: 714 }, 3, 'power');
+    [12, 28, 44].forEach(b => {
+      D(gSub, 'line', { x1: tx + b, y1: 648, x2: tx + b, y2: 634 }, 3, 'power');
+      D(gSub, 'circle', { cx: tx + b, cy: 630, r: 4 }, 3, 'power');
+    });
+  });
+  // switchgear + busway into building
+  D(gSub, 'rect', { x: 358, y: 660, width: 18, height: 60 }, 3, 'power');
+  D(gSub, 'line', { x1: 352, y1: 666, x2: 218, y2: 666 }, 3, 'power');
+
+  // backup generators (right)
+  const gens = [1252, 1338, 1424];
+  gens.forEach(gx => {
+    D(gGen, 'rect', { x: gx, y: 650, width: 70, height: 70 }, 3, 'power');
+    for (let lx = gx + 10; lx < gx + 60; lx += 9)
+      D(gGen, 'line', { x1: lx, y1: 658, x2: lx, y2: 712 }, 3, 'power');
+    // exhaust stack
+    D(gGen, 'line', { x1: gx + 54, y1: 650, x2: gx + 54, y2: 604 }, 3, 'power');
+    D(gGen, 'rect', { x: gx + 49, y: 596, width: 12, height: 8 }, 3, 'power');
+  });
+  // gen busway to building
+  D(gGen, 'line', { x1: 1252, y1: 686, x2: B_R, y2: 686 }, 3, 'power');
+
+  /* ════════ PHASE 4 — COOLING SYSTEMS ════════ */
+  // rooftop air-handling units
+  const cuW = 84, cuPitch = 104;
+  for (let i = 0, cx = 452; i < 6; i++, cx += cuPitch) {
+    D(gCool, 'rect', { x: cx, y: ROOF - 46, width: cuW, height: 46 }, 4, 'cool');
+    F(gCool, 'rect', { x: cx, y: ROOF - 46, width: cuW, height: 46 }, 4, 'fill-cool');
+    // fans
+    D(gCool, 'circle', { cx: cx + 24, cy: ROOF - 46, r: 13 }, 4, 'cool');
+    D(gCool, 'circle', { cx: cx + 60, cy: ROOF - 46, r: 13 }, 4, 'cool');
+    D(gCool, 'line', { x1: cx + 24, y1: ROOF - 59, x2: cx + 24, y2: ROOF - 33 }, 4, 'cool');
+    D(gCool, 'line', { x1: cx + 11, y1: ROOF - 46, x2: cx + 37, y2: ROOF - 46 }, 4, 'cool');
+    D(gCool, 'line', { x1: cx + 60, y1: ROOF - 59, x2: cx + 60, y2: ROOF - 33 }, 4, 'cool');
+    D(gCool, 'line', { x1: cx + 47, y1: ROOF - 46, x2: cx + 73, y2: ROOF - 46 }, 4, 'cool');
+  }
+  // chilled-water risers
+  D(gCool, 'line', { x1: 1180, y1: ROOF + 10, x2: 1180, y2: FLOOR }, 4, 'cool');
+  D(gCool, 'line', { x1: 1196, y1: ROOF + 10, x2: 1196, y2: FLOOR }, 4, 'cool');
+  D(gCool, 'path', { d: `M1180 ${FLOOR} L1180 ${FLOOR + 8} L460 ${FLOOR + 8}` }, 4, 'cool');
+
+  /* ════════ PHASE 5 — SERVER FIT-OUT ════════ */
+  // raised floor datum
+  D(gServ, 'line', { x1: B_L, y1: FLOOR, x2: B_R, y2: FLOOR }, 5, 'server');
+  for (let x = B_L + 10; x < B_R; x += 30)
+    D(gServ, 'line', { x1: x, y1: FLOOR, x2: x, y2: GROUND }, 5, 'server');
+  // containment / cold-aisle line
+  D(gServ, 'line', { x1: 460, y1: 596, x2: 1130, y2: 596 }, 5, 'server');
+  // server racks
+  const rackTop = 606, rackH = FLOOR - rackTop, rackW = 24, pitch = 44;
+  for (let i = 0, rx = 470; i < 15; i++, rx += pitch) {
+    D(gServ, 'rect', { x: rx, y: rackTop, width: rackW, height: rackH }, 5, 'server');
+    F(gServ, 'rect', { x: rx, y: rackTop, width: rackW, height: rackH }, 5, 'fill-server');
+    D(gServ, 'line', { x1: rx, y1: rackTop + 22, x2: rx + rackW, y2: rackTop + 22 }, 5, 'server');
+    D(gServ, 'line', { x1: rx, y1: rackTop + 42, x2: rx + rackW, y2: rackTop + 42 }, 5, 'server');
+  }
+  // fiber entry (dashed, fades in)
+  F(gServ, 'path', { d: `M1570 706 L${B_R} 706`, fill: 'none',
+    stroke: '#4CAF78', 'stroke-width': 1.6, 'stroke-dasharray': '8 5' }, 5);
+  // live indicator
+  const live = F(gServ, 'circle', { cx: 1135, cy: 596, r: 5, fill: '#4CAF78', class: 'fillel live-dot' }, 5);
+
+  /* ════════ LABELS (leader line + tag) ════════ */
+  function label(key, phase, anchor, tx, ty, title, sub, align) {
+    const g = E('g', { class: 'bp-label' });
+    g.dataset.phase = phase;
+    g.dataset.key = key;
+    const ln = E('path', { d: `M${anchor[0]} ${anchor[1]} L${tx} ${ty}`,
+      fill: 'none', stroke: 'rgba(0,200,240,0.55)', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' });
+    const dot = E('circle', { cx: anchor[0], cy: anchor[1], r: 3, fill: '#00C8F0' });
+    const a = align || 'start';
+    const t1 = E('text', { x: tx, y: ty - 6, class: 'tag-title', 'text-anchor': a });
+    t1.textContent = title;
+    const t2 = E('text', { x: tx, y: ty + 11, class: 'tag-sub', 'text-anchor': a });
+    t2.textContent = sub;
+    g.append(ln, dot, t1, t2);
+    gLabels.appendChild(g);
+  }
+  label('servers',    5, [770, 620], 596, 702, 'SERVER HALLS', '300 MW IT \u00B7 hot/cold aisle');
+  label('cooling',    4, [476, ROOF - 46], 120, 300, 'ROOFTOP COOLING', 'N+1 air handling');
+  label('substation', 3, [px, 510], 70, 470, '230kV SUBSTATION', '1.6 GW contracted');
+  label('generators', 3, [1373, 660], 1300, 564, 'BACKUP GEN \u00B7 2N', 'sub-minute failover', 'start');
+  label('structure',  2, [B_R, 560], 1262, 470, 'BUILD-TO-SUIT SHELL', 'tilt-up \u00B7 \u2248 60 ft clear', 'start');
+
+  /* ════════ HOTSPOTS ════════ */
+  function hotspot(key, x, y, w, h) {
+    const r = E('rect', { x: x, y: y, width: w, height: h, class: 'hotspot' });
+    r.dataset.key = key;
+    gHot.appendChild(r);
+    r.addEventListener('mouseenter', () => focus(key));
+    r.addEventListener('mouseleave', unfocus);
+    r.addEventListener('click', () => focus(key));
+  }
+  hotspot('substation', 80, 460, 290, 270);
+  hotspot('generators', 1240, 580, 250, 150);
+  hotspot('cooling', B_L, ROOF - 66, B_R - B_L, 70);
+  hotspot('servers', B_L, ROOF + 12, B_R - B_L, GROUND - ROOF - 12);
+
+  /* ════════ INSPECTOR DATA ════════ */
+  const INFO = {
+    servers: { title: 'Server Halls', focus: ['g-servers', 'g-structure'],
+      specs: ['300 MW IT load', 'Hot / cold-aisle containment', '48-inch raised-floor plenum', 'Build-to-suit shell & core'] },
+    cooling: { title: 'Cooling Plant', focus: ['g-cooling'],
+      specs: ['N+1 air-handling units', 'Closed-loop, low water use', 'Rooftop CRAH + economizer', 'Chilled-water risers'] },
+    substation: { title: 'On-Site Substation', focus: ['g-substation'],
+      specs: ['230 kV utility intake', '2N power topology', '1.6 GW contracted power', 'Step-down transformer yard'] },
+    generators: { title: 'Backup Generation', focus: ['g-generators'],
+      specs: ['2N standby gensets', 'Sub-minute failover', 'Zero-downtime SLA', 'Dedicated exhaust stacks'] }
+  };
+
+  const inspector = document.getElementById('bpInspector');
+  const inspTitle = document.getElementById('bpInspTitle');
+  const inspList  = document.getElementById('bpInspList');
+
+  function focus(key) {
+    const info = INFO[key];
+    if (!info) return;
+    hovering = true;
+    completeAll();                 // ensure the whole drawing is visible
+    clearTimeout(resumeTimer);
+    svg.classList.add('dim');
+    svg.querySelectorAll('.group').forEach(g => g.classList.remove('focus'));
+    info.focus.forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('focus'); });
+    gLabels.querySelectorAll('.bp-label').forEach(l => {
+      l.classList.toggle('focus', l.dataset.key === key ||
+        (key === 'servers' && l.dataset.key === 'structure'));
+    });
+    inspTitle.textContent = info.title;
+    inspList.innerHTML = '';
+    info.specs.forEach(s => { const li = document.createElement('li'); li.textContent = s; inspList.appendChild(li); });
+    inspector.classList.add('show');
+  }
+  function unfocus() {
+    hovering = false;
+    svg.classList.remove('dim');
+    svg.querySelectorAll('.group, .bp-label').forEach(g => g.classList.remove('focus'));
+    inspector.classList.remove('show');
+    scheduleResume();
+  }
+
+  /* ════════ PHASE PLAYBACK ════════ */
+  const PHASES = [
+    'Site & Earthwork', 'Structure & Envelope', 'Power Distribution',
+    'Cooling Systems', 'Server Fit-Out'
+  ];
+  const phaseNum  = document.getElementById('bpPhaseNum');
+  const phaseName = document.getElementById('bpPhaseName');
+  const dotsWrap  = document.getElementById('bpDots');
+  PHASES.forEach(() => { const d = document.createElement('span'); d.className = 'bp-dot'; dotsWrap.appendChild(d); });
+  const dots = [...dotsWrap.children];
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let token = 0, hovering = false, resumeTimer = null;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  function setHud(p, done) {
+    if (done) { phaseNum.textContent = '\u2713'; phaseName.textContent = 'Commissioned \u00B7 Online'; }
+    else { phaseNum.textContent = String(p + 1).padStart(2, '0'); phaseName.textContent = PHASES[p]; }
+    dots.forEach((d, i) => d.classList.toggle('on', done || i <= p));
+  }
+
+  function reset() {
+    svg.querySelectorAll('.draw, .fillel, .bp-label').forEach(el => {
+      el.classList.remove('in');
+      el.style.transitionDelay = '';
+    });
+    void svg.getBoundingClientRect();
+  }
+
+  function completeAll() {
+    token++;                       // stop any running sequence
+    svg.querySelectorAll('.draw, .fillel, .bp-label').forEach(el => {
+      el.style.transitionDelay = '';
+      el.classList.add('in');
+    });
+    setHud(0, true);
+  }
+
+  function revealPhase(p) {
+    const els = [...svg.querySelectorAll(`.draw[data-phase="${p + 1}"], .fillel[data-phase="${p + 1}"]`)];
+    let d = 0;
+    els.forEach(el => { el.style.transitionDelay = (d) + 's'; el.classList.add('in'); d = Math.min(d + 0.018, 0.9); });
+    const drawTime = (d + 1.1) * 1000;
+    // labels for this phase
+    setTimeout(() => {
+      svg.querySelectorAll(`.bp-label[data-phase="${p + 1}"]`).forEach(l => l.classList.add('in'));
+    }, drawTime * 0.55);
+    return drawTime;
+  }
+
+  function scheduleResume() {
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => { if (!hovering) play(); }, 4000);
+  }
+
+  async function play() {
+    if (reduce) { completeAll(); token++; return; }
+    const my = ++token;
+    reset();
+    await sleep(350);
+    for (let p = 0; p < PHASES.length; p++) {
+      if (my !== token) return;
+      setHud(p, false);
+      const t = revealPhase(p);
+      await sleep(t + 480);
+    }
+    if (my !== token) return;
+    setHud(0, true);
+    await sleep(3200);             // hold the finished blueprint
+    if (my !== token) return;
+    play();                        // loop
+  }
+
+  /* kick off when hero is in view */
+  if (reduce) { completeAll(); }
+  else {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { play(); io.disconnect(); }
+      });
+    }, { threshold: 0.15 });
+    io.observe(svg);
+  }
+})();
+
+</script>
+
+</body>
+</html>
